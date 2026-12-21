@@ -1,8 +1,11 @@
-*.ko
 *.o
+*.ko
 *.mod
 *.mod.c
+*.order
+*.symvers
+*.markers
+.tmp_versions/
 .*.cmd
-modules.order
-Module.symvers
 tests/bin/
+/tmp/

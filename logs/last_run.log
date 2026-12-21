@@ -1,4 +1,4 @@
-=== sbpipe test run: 2026-12-21T13:10:42+00:00 ===
+=== sbpipe test run: 2026-12-21T14:25:08+00:00 ===
 Kernel: 7.0.0-48-generic, CPUs: 3
 make -C /lib/modules/7.0.0-48-generic/build M=/home/nguyenquang/sbpipe CC=x86_64-linux-gnu-gcc modules W=1
 make[1]: Entering directory '/usr/src/linux-headers-7.0.0-48-generic'
@@ -26,7 +26,7 @@ make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-48-generic'
 [PASS] TC07b: poll non-empty non-full: POLLIN | POLLOUT
 [PASS] TC08: blocking read interrupted by signal (ERESTARTSYS->EINTR)
    stress running (4W+4R for 60s)...
-   stress stats: written=4630329 packets, read=4630329 packets, bad=0
+   stress stats: written=4188307 packets, read=4188307 packets, bad=0
 [PASS] TC09: 4W+4R stress test: no loss, no duplication, no interleaving
 
 SUMMARY: 14 passed, 0 failed
