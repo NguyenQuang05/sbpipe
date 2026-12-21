@@ -1,0 +1,12 @@
+obj-m := sbpipe_buggy.o
+sbpipe_buggy-objs := src/sbpipe_buggy.o
+
+KDIR ?= /lib/modules/$(shell uname -r)/build
+CC_KERNEL ?= x86_64-linux-gnu-gcc
+EXTRA_CFLAGS += -Wall -Wextra
+
+all:
+	$(MAKE) -C $(KDIR) M=$(PWD) CC=$(CC_KERNEL) modules
+
+clean:
+	$(MAKE) -C $(KDIR) M=$(PWD) clean

@@ -1,0 +1,19 @@
+[PASS] TC01: lseek returns -1 with ESPIPE
+[PASS] TC02: basic FIFO write/read matches
+[PASS] TC03: DEV1 does not see data written to DEV0
+[PASS] TC03b: DEV0 still holds its own data
+[PASS] TC04: read on empty buffer with no writers returns 0 (EOF)
+[PASS] TC05a: O_NONBLOCK read on empty returns EAGAIN
+[PASS] TC05b: O_NONBLOCK write on full returns EAGAIN
+[PASS] TC06a: invalid user ptr on write returns EFAULT
+[PASS] TC06b: buffer unchanged after write EFAULT
+[PASS] TC06c: invalid user ptr on read returns EFAULT
+[PASS] TC07a: poll empty with writer: POLLOUT only
+[PASS] TC07b: poll non-empty non-full: POLLIN | POLLOUT
+[PASS] TC08: blocking read interrupted by signal (ERESTARTSYS->EINTR)
+   stress running (4W+4R for 10s)...
+   WARN: reader 3 timed out, cancelling
+   stress stats: written=44925513 packets, read=471714 packets, bad=31306741
+[FAIL] TC09: 4W+4R stress test: no loss, no duplication, no interleaving (errno=4: Interrupted system call)
+
+SUMMARY: 13 passed, 1 failed
