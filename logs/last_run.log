@@ -1,6 +1,6 @@
-=== sbpipe test run: 2026-12-21T14:25:08+00:00 ===
+=== sbpipe test run: 2026-12-21T15:25:45+00:00 ===
 Kernel: 7.0.0-48-generic, CPUs: 3
-make -C /lib/modules/7.0.0-48-generic/build M=/home/nguyenquang/sbpipe CC=x86_64-linux-gnu-gcc modules W=1
+make -C /lib/modules/7.0.0-48-generic/build M=/home/nguyenquang/sbpipe modules
 make[1]: Entering directory '/usr/src/linux-headers-7.0.0-48-generic'
 make[2]: Entering directory '/home/nguyenquang/sbpipe'
   CC [M]  src/sbpipe.o
@@ -11,6 +11,8 @@ make[2]: Entering directory '/home/nguyenquang/sbpipe'
   BTF [M] src/sbpipe.ko
 make[2]: Leaving directory '/home/nguyenquang/sbpipe'
 make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-48-generic'
+mkdir -p tests/bin
+gcc -O2 -Wall -Wextra -pthread tests/sbpipe_test.c -o tests/bin/sbpipe_test
 [PASS] TC10: rmmod refused while device is open
 [PASS] TC01: lseek returns -1 with ESPIPE
 [PASS] TC02: basic FIFO write/read matches
@@ -25,11 +27,12 @@ make[1]: Leaving directory '/usr/src/linux-headers-7.0.0-48-generic'
 [PASS] TC07a: poll empty with writer: POLLOUT only
 [PASS] TC07b: poll non-empty non-full: POLLIN | POLLOUT
 [PASS] TC08: blocking read interrupted by signal (ERESTARTSYS->EINTR)
-   stress running (4W+4R for 60s)...
-   stress stats: written=4188307 packets, read=4188307 packets, bad=0
-[PASS] TC09: 4W+4R stress test: no loss, no duplication, no interleaving
+   stress running (4W+4R for 5s)...
+   WARN: writer 0 timed out, cancelling
+   WARN: writer 1 timed out, cancelling
+   WARN: writer 2 timed out, cancelling
+   WARN: writer 3 timed out, cancelling
+   stress stats: written=0 packets, read=0 packets, bad=4
+[FAIL] TC09: 4W+4R stress test: no loss, no duplication, no interleaving (errno=4: Interrupted system call)
 
-SUMMARY: 14 passed, 0 failed
-[PASS] TC11: rmmod succeeded after closing all fds
-[PASS] dmesg clean (no Oops/BUG/WARNING)
-=== ALL TESTS PASSED ===
+SUMMARY: 13 passed, 1 failed
