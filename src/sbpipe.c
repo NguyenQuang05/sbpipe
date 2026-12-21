@@ -271,7 +271,7 @@ static const struct file_operations sbpipe_fops = {
 	.read    = sbpipe_read,
 	.write   = sbpipe_write,
 	.poll    = sbpipe_poll,
-	.llseek  = no_llseek,
+	.llseek  = noop_llseek,
 };
 
 static void sbpipe_cleanup_devs(int count)
