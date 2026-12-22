@@ -1,8 +1,8 @@
 # sbpipe — Synchronized Pipe Character Device Driver
 
-`sbpipe` là một Linux kernel module (character device driver) được phát triển từ driver cơ bản `simplebuf.c` trong khuôn khổ bài tập lớn môn **Lập trình điều khiển thiết bị** (HK I, 2026–2027). Module đăng ký hai thiết bị ký tự độc lập là `/dev/sbpipe0` và `/dev/sbpipel` (major cấp động, minor `0` và `1`).
+`sbpipe` là một Linux kernel module (character device driver) được phát triển từ driver cơ bản `simplebuf.c` trong khuôn khổ bài tập lớn môn Lập trình điều khiển thiết bị (HKI, 2026–2027). Module đăng ký hai thiết bị ký tự độc lập là `/dev/sbpipe0` và `/dev/sbpipel` (major cấp động, minor `0` và `1`).
 
-Mỗi thiết bị hoạt động như một pipe có bộ đệm vòng (ring buffer) riêng: cho phép nhiều tiến trình/luồng ghi và đọc đồng thời một cách an toàn, đảm bảo **không mất dữ liệu, không đọc trùng, và không trộn lẫn (interleaving)** dữ liệu giữa các tiến trình ghi. Khác với `simplebuf.c` chỉ phục vụ lưu trữ/đọc-ghi đơn giản trên một vùng nhớ tĩnh, `sbpipe` bổ sung quản lý số lượng người đọc/ghi đang mở (`readers`/`writers`), cơ chế ngủ/đánh thức theo điều kiện (wait queue), xử lý `O_NONBLOCK`, ngắt tín hiệu, kiểm tra con trỏ người dùng an toàn và kiểm thử tải nhiều luồng (`4W+4R`).
+Mỗi thiết bị hoạt động như một pipe có bộ đệm vòng (ring buffer) riêng: cho phép nhiều tiến trình/luồng ghi và đọc đồng thời một cách an toàn, đảm bảo không mất dữ liệu, không đọc trùng, và không trộn lẫn (interleaving) dữ liệu giữa các tiến trình ghi. Khác với `simplebuf.c` chỉ phục vụ lưu trữ/đọc-ghi đơn giản trên một vùng nhớ tĩnh, `sbpipe` bổ sung quản lý số lượng người đọc/ghi đang mở (`readers`/`writers`), cơ chế ngủ/đánh thức theo điều kiện (wait queue), xử lý `O_NONBLOCK`, ngắt tín hiệu, kiểm tra con trỏ người dùng an toàn và kiểm thử tải nhiều luồng (`4W+4R`).
 
 Repo này bao gồm:
 - Mã nguồn kernel module chuẩn (`src/sbpipe.c` và bản đồng bộ `driver/sbpipe.c`).
@@ -71,9 +71,8 @@ sbpipe/
 ## 3. Môi trường kiểm thử và yêu cầu
 
 - **Hệ điều hành guest:** Máy ảo Ubuntu (`sbpipe-vm`, x86-64) chạy trên VirtualBox, truy cập qua SSH (`ssh -p 2223 nguyenquang@localhost` từ host Windows).
-- **Kernel & CPU:** Linux `7.0.0-48-generic`, `3 vCPU` (nên dùng tối thiểu 2 vCPU trở lên để tranh chấp đa luồng và race condition có cơ hội xuất hiện rõ rệt).
+- **Kernel & CPU:** Linux `7.0.0-48-generic`, `3 vCPU` (dùng tối thiểu 2 vCPU trở lên để tranh chấp đa luồng và race condition có cơ hội xuất hiện rõ rệt).
 - **Công cụ bắt buộc:** `build-essential`, `gcc`, `make`, `git`, cùng `linux-headers-$(uname -r)` khớp chính xác với `vermagic` của kernel đang chạy.
-- **Lưu ý vận hành:** Tránh dán khối lệnh dài có `sudo` ngay lúc chưa xác thực mật khẩu (`sudo -v` trước); luôn dọn các file/thư mục build tạm sau khi thử nghiệm bản lỗi.
 
 ---
 
@@ -168,7 +167,6 @@ Kết quả đối chứng đã ghi nhận:
 
 ## 7. Thu thập log, xử lý sự cố và chuẩn bị báo cáo PDF
 
-Chạy trên PowerShell máy host Windows (ngoài phiên SSH) để tải log làm Phụ lục báo cáo:
 
 ```powershell
 mkdir C:\Users\Public\sbpipe_submission -Force
@@ -178,9 +176,7 @@ scp -P 2223 nguyenquang@localhost:~/sbpipe/logs/buggy_run.log C:\Users\Public\sb
 scp -P 2223 nguyenquang@localhost:~/sbpipe/README.md C:\Users\Public\sbpipe_submission\
 ```
 
-- **Quy cách báo cáo:** Tối đa `10` trang nội dung chính (chưa tính Phụ lục), cỡ chữ `12pt`, mã nguồn/log dùng font monospace; Phụ lục giữ nguyên toàn văn `logs/last_run.log` và `logs/last_dmesg.log` của lần chạy 60s cuối.
 - **Sự cố thường gặp:**
   - `insmod: ERROR: could not load module ...: No such file or directory`: chưa build `.ko` hoặc sai đường dẫn; kiểm tra `ls -la` trước khi nạp.
-  - `The token '&&' is not a valid statement separator`: đang dán lệnh Linux vào PowerShell thay vì phiên SSH vào VM.
-  - Kẹt dấu `>` / `<` khi dùng heredoc: bấm `Ctrl+C` hủy ghi dở, sau đó sửa trực tiếp `README.md` trên GitHub hoặc ghi lại bằng `cat <<'EOF' > README.md` có dòng `EOF` đóng riêng.
+  - `The token '&&' is not a valid statement separator`: đang sử dụng lệnh Linux vào PowerShell thay vì phiên SSH vào VM.
   - `bad interpreter` / `^M`: file shell bị CRLF; chạy `dos2unix run_tests.sh tests/run_tests.sh scripts/*.sh`.
