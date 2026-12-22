@@ -1,8 +1,8 @@
 # sbpipe — Synchronized Pipe Character Device Driver
 
-`sbpipe` là một Linux kernel module (character device driver) được phát triển từ driver cơ bản `simplebuf.c` trong khuôn khổ bài tập lớn môn **Lập trình điều khiển thiết bị** (HK I, 2026–2027). Module đăng ký hai thiết bị ký tự độc lập là `/dev/sbpipe0` và `/dev/sbpipel` (major cấp động, minor `0` và `1`).
+`sbpipe` là một Linux kernel module (character device driver) được phát triển từ driver cơ bản `simplebuf.c` trong khuôn khổ bài tập lớn môn Lập trình điều khiển thiết bị (HKI, 2026–2027). Module đăng ký hai thiết bị ký tự độc lập là `/dev/sbpipe0` và `/dev/sbpipel` (major cấp động, minor `0` và `1`).
 
-Mỗi thiết bị hoạt động như một pipe có bộ đệm vòng (ring buffer) riêng: cho phép nhiều tiến trình/luồng ghi và đọc đồng thời một cách an toàn, đảm bảo **không mất dữ liệu, không đọc trùng, và không trộn lẫn (interleaving)** dữ liệu giữa các tiến trình ghi.
+Mỗi thiết bị hoạt động như một pipe có bộ đệm vòng (ring buffer) riêng: cho phép nhiều tiến trình/luồng ghi và đọc đồng thời một cách an toàn, đảm bảo **không mất dữ liệu, không đọc trùng, và không trộn lẫn (interleaving)** dữ liệu giữa các tiến trình ghi. Khác với `simplebuf.c` chỉ phục vụ lưu trữ/đọc-ghi đơn giản trên một vùng nhớ tĩnh, `sbpipe` bổ sung quản lý số lượng người đọc/ghi đang mở (`readers`/`writers`), cơ chế ngủ/đánh thức theo điều kiện (wait queue), xử lý `O_NONBLOCK`, ngắt tín hiệu, kiểm tra con trỏ người dùng an toàn và kiểm thử tải nhiều luồng (`4W+4R`).
 
 Repo này bao gồm:
 - Mã nguồn kernel module chuẩn (`src/sbpipe.c` và bản đồng bộ `driver/sbpipe.c`).
@@ -15,8 +15,9 @@ Repo này bao gồm:
 
 ## 1. Tổng quan chức năng driver
 
-- **Hai thiết bị độc lập:** Tự động tạo `/dev/sbpipe0` (minor `0`) và `/dev/sbpipel` (minor `1`) khi nạp module bằng cơ chế cấp phát số major động. Mỗi thiết bị sở hữu một ring buffer, cơ chế khóa bảo vệ và hàng đợi chờ (wait queue) riêng biệt, không dùng chung trạng thái.
-- **Tham số module:** `capacity` — dung lượng bộ đệm vòng tính bằng byte (mặc định: `4096` byte).
+- **Hai thiết bị độc lập:** Tự động tạo `/dev/sbpipe0` (minor `0`) và `/dev/sbpipel` (minor `1`) khi nạp module bằng cơ chế cấp phát số major động. Mỗi thiết bị sở hữu một ring buffer, cơ chế khóa bảo vệ và hàng đợi chờ (wait queue) riêng biệt, không dùng chung trạng thái; dữ liệu ghi vào `/dev/sbpipe0` hoàn toàn tách biệt với `/dev/sbpipel`.
+- **Tham số module:** `capacity` — dung lượng bộ đệm vòng tính bằng byte (mặc định: `4096` byte). Có thể truyền khi `insmod` để kiểm thử các cấu hình bộ đệm khác nhau (ví dụ `capacity=512` hoặc `capacity=4096`).
+- **Quản lý tham chiếu & vòng đời FD:** Đếm số luồng/tiến trình mở ở chế độ đọc (`readers`) và ghi (`writers`) thông qua `open()` / `release()`, giúp phân biệt trạng thái "đang chờ writer ghi tiếp" với "EOF thật sự" khi bộ đệm rỗng.
 - **Bảng đặc tả hành vi của driver:**
 
 | Tình huống | Kết quả / Hành vi |
